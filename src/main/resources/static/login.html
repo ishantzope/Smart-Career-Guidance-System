@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - NEXTGENGUIDE</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        * { box-sizing: border-box; }
+        body { 
+            margin: 0; padding: 0; height: 100vh; overflow: hidden; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; 
+            font-family: 'Inter', sans-serif;
+            background-color: #111;
+        }
+        
+        .video-background {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            transform: translate(-50%, -50%);
+            z-index: -1;
+            object-fit: cover;
+        }
+
+        .logo-text {
+            position: absolute;
+            top: 25px;
+            text-align: center;
+            width: 100%;
+            font-size: 3.8rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            z-index: 2;
+        }
+
+        .logo-white {
+            color: #ffffff;
+            text-shadow: 3px 5px 10px rgba(0, 0, 0, 0.9), 0px 0px 15px rgba(0, 0, 0, 0.6);
+        }
+
+        .logo-blue {
+            color: #38bdf8; /* Vibrant Cyan/Ocean Blue */
+            text-shadow: 3px 5px 10px rgba(0, 0, 0, 0.9), 0px 0px 15px rgba(0, 0, 0, 0.6);
+        }
+
+        .login-box {
+            width: 380px;
+            padding: 2.5rem 2rem;
+            background: rgba(30, 41, 59, 0.85); /* Dark grayish blue */
+            backdrop-filter: blur(8px);
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            text-align: center;
+            color: white;
+            z-index: 2;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-top: 50px; /* Space for the logo */
+        }
+
+        /* Hover function on the login or signup box */
+        .login-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.7), 0 0 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .login-box h2 {
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .input-group {
+            margin-bottom: 1.2rem;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.8rem;
+            background: #334155; /* Similar dark input bg shown in screenshot */
+            border: 1px solid #475569;
+            border-radius: 6px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .input-group input:focus {
+            /* Yellow border like in the screenshot */
+            border-color: #fbbf24;
+            box-shadow: 0 0 5px rgba(251, 191, 36, 0.5);
+        }
+
+        .btn-auth {
+            width: 100%;
+            padding: 0.9rem;
+            background: #3b82f6; /* Blue button */
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+            margin-top: 0.5rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .btn-auth:hover {
+            background: #2563eb;
+            transform: scale(1.02);
+        }
+
+        .toggle-text {
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        .toggle-text a {
+            color: #60a5fa;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .toggle-text a:hover {
+            text-decoration: underline;
+        }
+
+        .divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 1.2rem 0;
+            width: 100%;
+        }
+
+        .admin-link {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .admin-link:hover {
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <video autoplay muted loop playsinline preload="auto" class="video-background">
+        <source src="career.mp4" type="video/mp4">
+        <source src="mpvideofinal.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+
+    <div class="logo-text">
+        <span class="logo-white">NEXTGEN</span><span class="logo-blue">GUIDE</span>
+    </div>
+
+    <div class="login-box">
+        <h2>Login</h2>
+        <form onsubmit="login(event)">
+            <div class="input-group">
+                <label>Username:</label>
+                <input type="text" id="loginUser" required autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label>Password:</label>
+                <input type="password" id="loginPass" required autocomplete="off">
+            </div>
+            <button type="submit" class="btn-auth">Login</button>
+        </form>
+        
+        <div class="toggle-text">
+            Don't have an account? <a href="signup.html">Sign Up</a>
+        </div>
+        
+        <div class="divider"></div>
+        
+        <a href="admin_login.html" class="admin-link">Admin Portal Access</a>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

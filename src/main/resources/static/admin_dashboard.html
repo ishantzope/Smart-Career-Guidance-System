@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - Corporate Analytics</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .admin-container { max-width: 1200px; margin: 0 auto; text-align: left; }
+        .data-table { width: 100%; border-collapse: collapse; margin-top: 1rem; background: rgba(0,0,0,0.25); border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
+        .data-table th, .data-table td { padding: 1.2rem; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .data-table th { background: rgba(255,255,255,0.05); color: var(--primary); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; font-size: 0.85rem;}
+        .data-table tr { transition: background 0.3s; cursor: pointer; }
+        .data-table tr:hover { background: rgba(59, 130, 246, 0.1); }
+
+        .stat-grid { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-box { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 2rem; border-radius: 16px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .stat-box.chart-box { padding: 1rem; align-items: center; }
+
+        .modal-bg { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); z-index: 1000; align-items: center; justify-content: center; }
+        .modal-content { background: var(--bg-gradient-start); border: 1px solid var(--primary); padding: 2.5rem; border-radius: 16px; width: 90%; max-width: 800px; color: var(--text-main); position: relative; max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+        .modal-close { position: absolute; top: 1rem; right: 1.5rem; color: var(--text-muted); cursor: pointer; font-size: 2rem; line-height: 1; }
+        .modal-close:hover { color: var(--primary); }
+    </style>
+</head>
+<body>
+    <div class="container admin-container">
+        <h1 style="color: white; margin-bottom: 0.5rem; font-size: 2.5rem;">Corporate Analytics Hub</h1>
+        <p style="color: var(--text-muted); margin-bottom: 3rem;">Enterprise-grade tracking of user interactions and career roadmap deployments.</p>
+
+        <div class="stat-grid">
+            <div class="stat-box">
+                <span style="color: var(--text-muted); text-transform: uppercase; font-size: 0.85rem; font-weight: bold;">Total Candidates</span>
+                <strong id="statTotal" style="font-size: 3rem; color: white;">0</strong>
+            </div>
+            <div class="stat-box chart-box">
+                <canvas id="categoryChart" style="max-height: 150px;"></canvas>
+            </div>
+            <div class="stat-box">
+                <span style="color: var(--text-muted); text-transform: uppercase; font-size: 0.85rem; font-weight: bold;">Avg AI Confidence</span>
+                <strong id="statAvg" style="font-size: 3rem; color: #34d399;">0%</strong>
+            </div>
+        </div>
+
+        <h3 style="color: white; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.5rem; margin-top: 1rem;">Candidate Calibrations (Click for detail map)</h3>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Candidate ID</th>
+                    <th>Date Processed</th>
+                    <th>Diagnosis Sector</th>
+                    <th>Engine Confidence</th>
+                </tr>
+            </thead>
+            <tbody id="adminTableBody">
+                <tr><td colspan="4" style="text-align:center; padding: 3rem;">Initializing Secure Datastream...</td></tr>
+            </tbody>
+        </table>
+
+        <div style="margin-top: 3rem; text-align: center;">
+            <button onclick="logoutAdmin()" style="background: transparent; border: 1px solid var(--text-muted); color: var(--text-muted); padding: 0.8rem 2rem; border-radius: 8px; cursor: pointer; transition: 0.3s;" onmouseover="this.style.color='white'; this.style.borderColor='white'" onmouseout="this.style.color='var(--text-muted)'; this.style.borderColor='var(--text-muted)'">Terminate Session</button>
+        </div>
+    </div>
+
+    <!-- Details Modal -->
+    <div class="modal-bg" id="detailsModal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="document.getElementById('detailsModal').style.display='none'">&times;</span>
+            <div id="modalBody">Loading User Data...</div>
+        </div>
+    </div>
+
+    <script>
+        let rawDataStore = [];
+        let chartInstance = null;
+
+        window.onload = function() {
+            if(!sessionStorage.getItem("adminLoggedIn")) {
+                window.location.href = "admin_login.html";
+                return;
+            }
+            
+            fetch('http://localhost:8085/api/answers/admin/all-profiles')
+                .then(r => r.json())
+                .then(data => {
+                    if(!data || data.length === 0) {
+                        document.getElementById('adminTableBody').innerHTML = `<tr><td colspan="4" style="text-align:center;">No candidate data found.</td></tr>`;
+                        return;
+                    }
+                    rawDataStore = data;
+                    renderTable(data);
+                    renderStats(data);
+                })
+                .catch(err => {
+                    document.getElementById('adminTableBody').innerHTML = `<tr><td colspan="4" style="text-align:center; color: #ef4444;">System Error: Failed to hit API via port 8085! Restart your Spring backend.</td></tr>`;
+                    console.error(err);
+                });
+        }
+
+        function renderTable(data) {
+            let html = '';
+            data.forEach((p, idx) => {
+                let rec = p.recommendedCareer || "Processing Error";
+                let match = rec.match(/MAXIMUM PROBABILITY\*\*:\s*([^(\n]+)/);
+                let finalGoal = match ? match[1].trim() : "Custom Dynamic Path";
+                
+                html += `
+                    <tr onclick="openDetails(${idx})">
+                        <td style="color: #60a5fa; font-weight: bold;">${p.username || "Candidate_" + idx}</td>
+                        <td style="color: #94a3b8;">${new Date().toLocaleDateString()}</td>
+                        <td style="color: #e2e8f0; font-size: 1.05rem; font-weight: bold;">${finalGoal}</td>
+                        <td><span style="background: rgba(16, 185, 129, 0.1); color: #34d399; padding: 4px 8px; border-radius: 4px; font-weight: bold;">${p.score || 85}%</span></td>
+                    </tr>
+                `;
+            });
+            document.getElementById('adminTableBody').innerHTML = html;
+        }
+
+        function renderStats(data) {
+            document.getElementById('statTotal').textContent = data.length;
+            let sumScore = 0;
+            let sectors = {};
+
+            data.forEach(p => {
+                sumScore += (p.score || 85);
+                let rec = p.recommendedCareer || "";
+                let match = rec.match(/MAXIMUM PROBABILITY\*\*:\s*([^(\n]+)/);
+                let cat = match ? match[1].trim() : "Other";
+                sectors[cat] = (sectors[cat] || 0) + 1;
+            });
+            
+            document.getElementById('statAvg').textContent = Math.round(sumScore / data.length) + "%";
+
+            // Render Chart
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(sectors),
+                    datasets: [{
+                        data: Object.values(sectors),
+                        backgroundColor: ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ec4899', '#6366f1'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right', labels: { color: '#e2e8f0', font: {size: 10} } }
+                    }
+                }
+            });
+        }
+
+        function openDetails(idx) {
+            const p = rawDataStore[idx];
+            const modalBody = document.getElementById('modalBody');
+            
+            let rec = p.recommendedCareer || "";
+            
+            // Extract specific map points from exactly the textual output generated by Java Engine
+            const lines = rec.split('\n');
+            let insightHtml = "";
+            let roadmapHtml = "";
+            let inRoadmap = false;
+
+            lines.forEach(line => {
+                if(line.includes('Career Roadmap to Success')) {
+                    inRoadmap = true;
+                    roadmapHtml += `<h3 style="color: var(--primary); margin: 1.5rem 0 1rem 0;">${line.replace('### ', '')}</h3>`;
+                    return;
+                }
+                
+                if(inRoadmap) {
+                    if(line.trim() !== "") {
+                        let formatted = line.replace(/\*\*(.*?)\*\*/g, '<strong style="color: #60a5fa;">$1</strong>');
+                        if(line.match(/^\d+\./)) {
+                            roadmapHtml += `<div style="padding: 1rem; border-left: 2px solid var(--primary); margin-left: 1rem; margin-bottom: 0.8rem; background: rgba(255,255,255,0.05);">${formatted.replace(/^\d+\.\s*/, '')}</div>`;
+                        }
+                    }
+                    return;
+                }
+
+                // Insights extraction
+                if(line.startsWith('**MAXIMUM PROBABILITY')) {
+                    insightHtml += `<div style="font-size: 1.5rem; color: white; font-weight: bold; padding: 1rem; background: rgba(59, 130, 246, 0.2); border-radius: 8px;">TARGET: ${line.split(':')[1]}</div>`;
+                } else if(line.startsWith('**Psychological Insights**')) {
+                    insightHtml += `<div style="margin-top: 1rem; padding: 1rem; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;"><strong>AI PSYCHOLOGY:</strong> ${line.split(':')[1]}</div>`;
+                } else if(line.startsWith('**Custom Interests Logged**')) {
+                    insightHtml += `<div style="margin-top: 1rem; color: #94a3b8;"><strong>Reported Interests:</strong> ${line.split(':')[1]}</div>`;
+                }
+            });
+
+            modalBody.innerHTML = `
+                <h2 style="margin-bottom: 0.2rem; color: white;">Candidate Analysis: <span style="color: var(--primary);">${p.username || 'Unknown'}</span></h2>
+                <p style="color: #64748b; margin-bottom: 2rem;">Confidence Weight: ${p.score || 85}% | Executed: ${new Date().toLocaleDateString()}</p>
+                ${insightHtml}
+                <div style="margin-top: 2rem;">
+                    ${roadmapHtml}
+                </div>
+            `;
+
+            document.getElementById('detailsModal').style.display = 'flex';
+        }
+
+        function logoutAdmin() {
+            sessionStorage.removeItem("adminLoggedIn");
+            window.location.href = "admin_login.html";
+        }
+    </script>
+</body>
+</html>

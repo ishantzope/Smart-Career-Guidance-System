@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Career Options Explorer - NextGenGuide</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 2rem;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            display: block;
+        }
+
+        .explorer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            background: linear-gradient(135deg, #60a5fa, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: #94a3b8;
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto 3rem auto;
+            line-height: 1.6;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .career-card {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .career-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 4px;
+            background: var(--card-color, #3b82f6);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+
+        .career-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            background: rgba(30, 41, 59, 0.9);
+        }
+
+        .career-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .icon-wrapper {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .career-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+
+        .career-desc {
+            color: #cbd5e1;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 1.2rem 3rem;
+            font-size: 1.2rem;
+            font-weight: 800;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+            display: inline-block;
+            margin-bottom: 3rem;
+            letter-spacing: 1px;
+            text-decoration: none;
+        }
+
+        .btn-next:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 35px rgba(16, 185, 129, 0.6);
+            background: linear-gradient(135deg, #34d399, #10b981);
+        }
+
+        /* Modal styling */
+        .modal-bg {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-bg.active {
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: #0f172a;
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 3rem;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 700px;
+            color: #f8fafc;
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        
+        /* Modal Scrollbar */
+        .modal-content::-webkit-scrollbar { width: 8px; }
+        .modal-content::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+
+        .modal-bg.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1.5rem;
+            right: 2rem;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 2rem;
+            transition: 0.3s;
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            color: #ef4444;
+            transform: rotate(90deg);
+        }
+
+        .modal-title-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 1.5rem;
+        }
+
+        .modal-icon {
+            font-size: 3rem;
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 16px;
+        }
+
+        .modal-title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 0;
+            color: white;
+        }
+
+        .depth-section {
+            margin-bottom: 2rem;
+            text-align: left;
+        }
+
+        .depth-section h4 {
+            color: #60a5fa;
+            font-size: 1.1rem;
+            margin-bottom: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .depth-section p {
+            color: #cbd5e1;
+            line-height: 1.7;
+            font-size: 1.05rem;
+            margin: 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-item {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 1.2rem;
+            border-radius: 12px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #34d399;
+            margin-bottom: 0.3rem;
+        }
+
+        .stat-label {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .header h1 { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="explorer-container">
+        <div class="header">
+            <h1>Explore Today's Career Paths</h1>
+            <p>Discover the vast array of professional fields available to you. Tap on any sector to unlock an in-depth analytical breakdown before proceeding to your personal dashboard.</p>
+        </div>
+
+        <div class="options-grid" id="careerOptionsGrid">
+            <!-- Dynamic Cards will be injected here -->
+        </div>
+
+        <a href="main_dashboard.html" class="btn-next">Proceed to Dashboard ➤</a>
+    </div>
+
+    <!-- Details Modal -->
+    <div class="modal-bg" id="careerModal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            
+            <div class="modal-title-wrapper">
+                <div class="modal-icon" id="modalIcon">💻</div>
+                <h2 class="modal-title" id="modalTitle">Software Engineering</h2>
+            </div>
+
+            <div class="depth-section">
+                <h4>In-Depth Overview</h4>
+                <p id="modalOverview">Detailed overview goes here.</p>
+            </div>
+
+            <div class="depth-section">
+                <h4>Core Skills Required</h4>
+                <p id="modalSkills">Skills go here.</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value" id="modalSalary">₹15L - ₹35L</div>
+                    <div class="stat-label">Average Market Salary</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="modalGrowth" style="color: #60a5fa;">+22%</div>
+                    <div class="stat-label">Projected Growth (5 Yrs)</div>
+                </div>
+            </div>
+            
+            <div class="depth-section" style="margin-top: 2rem; background: rgba(236, 72, 153, 0.1); padding: 1.5rem; border-radius: 12px; border-left: 4px solid #ec4899;">
+                <h4 style="color: #ec4899; margin-bottom: 0.5rem;">The Reality Check</h4>
+                <p id="modalReality" style="color: #e2e8f0; font-style: italic;">Reality check content.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Career Data Array providing in-depth knowledge
+        const careerData = [
+            {
+                id: 'software',
+                title: 'Software Engineering',
+                icon: '💻',
+                color: '#3b82f6',
+                shortDesc: 'Build massive digital infrastructures, scalable applications, and revolutionary tech.',
+                overview: 'Software Engineers are the architects of the digital age. They design, develop, and maintain the complex systems that power everything from mobile apps to global financial networks. It involves continuous problem-solving and logic building.',
+                skills: 'Data Structures, Algorithms, Cloud Computing (AWS/Azure), System Design, Modern Frameworks (React, Spring Boot).',
+                salary: '₹12L - ₹40L+',
+                growth: '+22%',
+                reality: 'It requires immense patience for debugging and continuous learning, as technologies become obsolete every 3-5 years.'
+            },
+            {
+                id: 'medicine',
+                title: 'Medical & Healthcare',
+                icon: '⚕️',
+                color: '#10b981',
+                shortDesc: 'Diagnose, treat, and pioneer innovations in human health and psychological well-being.',
+                overview: 'Medical professionals operate on the frontlines of human survival. This field ranges from clinical surgery to deep psychological research, directly impacting the quality of human life with extreme precision and empathy.',
+                skills: 'Advanced Biology, Diagnostics, Clinical Empathy, High-Pressure Decision Making, Anatomy.',
+                salary: '₹15L - ₹35L+',
+                growth: '+14%',
+                reality: 'Requires an exhausting academic journey (often 8-12 years) and dealing with incredibly high-stress, life-or-death scenarios daily.'
+            },
+            {
+                id: 'finance',
+                title: 'Investment Banking',
+                icon: '📈',
+                color: '#fbbf24',
+                shortDesc: 'Analyze markets, facilitate multi-million dollar mergers, and drive global economics.',
+                overview: 'Investment Bankers operate as financial architects for corporations and governments. They raise capital, execute complex mergers and acquisitions, and model financial risks to maximize extreme profits.',
+                skills: 'Financial Modeling, Extreme Excel Proficiency, Valuation Analysis, Corporate Strategy, High-Stakes Negotiation.',
+                salary: '₹20L - ₹50L+',
+                growth: '+10%',
+                reality: 'Notorious for grueling 80-100 hour work weeks. It demands absolute perfection under intense corporate pressure.'
+            },
+            {
+                id: 'data',
+                title: 'Data Science & AI',
+                icon: '🧠',
+                color: '#8b5cf6',
+                shortDesc: 'Train predictive models, analyze massive datasets, and construct neural networks.',
+                overview: 'AI Engineers and Data Scientists extract extreme value from raw data. They build machine learning models that predict human behavior, automate tasks, and revolutionize industries via artificial intelligence.',
+                skills: 'Python, Advanced Statistics, Neural Networks, Machine Learning Algorithms, Big Data Pipelines.',
+                salary: '₹18L - ₹45L+',
+                growth: '+35%',
+                reality: 'Highly mathematical. Much of the job isn\'t glamorous AI design, but rather tedious data cleaning and optimization.'
+            },
+            {
+                id: 'design',
+                title: 'UI/UX & Creative',
+                icon: '🎨',
+                color: '#ec4899',
+                shortDesc: 'Dictate human-computer interaction through stunning visual designs and psychology.',
+                overview: 'UX/UI Designers blend artistic vision with human psychology. They ensure digital products are not only visually stunning but intuitively functional, directly influencing user retention and satisfaction.',
+                skills: 'Wireframing (Figma), Visual Hierarchy, User Psychology, Prototyping, Interaction Design.',
+                salary: '₹10L - ₹25L+',
+                growth: '+16%',
+                reality: 'Constantly balancing artistic integrity with stakeholder demands and raw conversion metrics. Feedback can be brutally subjective.'
+            },
+            {
+                id: 'cyber',
+                title: 'Cybersecurity',
+                icon: '🛡️',
+                color: '#ef4444',
+                shortDesc: 'Defend massive networks against sophisticated cyber-attacks and hackers.',
+                overview: 'Cybersecurity experts are the modern digital military. They penetration-test systems, cryptographically secure databases, and combat black-hat hackers in real-time to protect billions in digital assets.',
+                skills: 'Ethical Hacking, Network Protocols, Cryptography, Incident Response, Risk Management.',
+                salary: '₹14L - ₹38L+',
+                growth: '+33%',
+                reality: 'It is an endless arms race against invisible adversaries. One mistake can lead to catastrophic data breaches.'
+            },
+            {
+                id: 'sport',
+                title: 'Professional Sports',
+                icon: '⚽',
+                color: '#f97316',
+                shortDesc: 'Push human physical limits, compete globally, and master specialized athletics.',
+                overview: 'Professional athletes dedicate their lives to mastering a singular physical discipline, whether it be cricket, football, or athletics. It involves intense daily conditioning, tactical study, and competitive performance on global stages.',
+                skills: 'Peak Physical Conditioning, Tactical Intelligence, Extreme Resilience, Team Dynamics, Under-pressure Execution.',
+                salary: 'Highly Variable',
+                growth: 'Stable',
+                reality: 'Careers are inherently short and injury-prone. Only the top 1% achieve financial independence, demanding brutal dedication and sacrifice from an early age.'
+            },
+            {
+                id: 'mech',
+                title: 'Mechanical & Automation',
+                icon: '⚙️',
+                color: '#64748b',
+                shortDesc: 'Design physical machinery, advanced robotics, and heavy industrial systems.',
+                overview: 'Mechanical engineers bridge the gap between blueprints and the physical world. They design everything from advanced automotive engines to highly automated manufacturing robotics, ensuring efficiency and safety.',
+                skills: 'CAD Software, Thermodynamics, Robotics, Fluid Mechanics, Structural Analysis.',
+                salary: '₹8L - ₹22L+',
+                growth: '+9%',
+                reality: 'Development cycles are slow and heavily tethered to safety regulations and precise physical constraints compared to software.'
+            }
+        ];
+
+        // Render Career Cards
+        const grid = document.getElementById('careerOptionsGrid');
+        
+        careerData.forEach(c => {
+            const card = document.createElement('div');
+            card.className = 'career-card';
+            card.style.setProperty('--card-color', c.color);
+            card.onclick = () => openModal(c);
+            
+            card.innerHTML = `
+                <div class="icon-wrapper" style="color: ${c.color};">${c.icon}</div>
+                <h3 class="career-title">${c.title}</h3>
+                <p class="career-desc">${c.shortDesc}</p>
+                <div style="margin-top: 1.5rem; font-size: 0.85rem; color: ${c.color}; font-weight: 700; text-transform: uppercase;">Discover In-Depth ➤</div>
+            `;
+            
+            grid.appendChild(card);
+        });
+
+        // Modal Logic
+        const modal = document.getElementById('careerModal');
+
+        function openModal(data) {
+            document.getElementById('modalIcon').textContent = data.icon;
+            document.getElementById('modalTitle').textContent = data.title;
+            document.getElementById('modalOverview').textContent = data.overview;
+            document.getElementById('modalSkills').textContent = data.skills;
+            document.getElementById('modalSalary').textContent = data.salary;
+            document.getElementById('modalGrowth').textContent = data.growth;
+            document.getElementById('modalReality').textContent = data.reality;
+            
+            modal.style.display = 'flex';
+            // Trigger reflow for transition
+            setTimeout(() => {
+                modal.classList.add('active');
+            }, 10);
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(event) {
+            if (event && event.target !== modal && !event.target.classList.contains('modal-close')) return;
+            
+            modal.classList.remove('active');
+            setTimeout(() => {
+                modal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }, 300);
+        }
+    </script>
+</body>
+</html>

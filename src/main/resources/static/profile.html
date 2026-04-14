@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Your AI Profile Configuration</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+  <style>
+      .profile-container {
+          max-width: 600px;
+          margin: 0 auto;
+          text-align: left;
+      }
+      .profile-input-group {
+          margin-bottom: 2rem;
+      }
+      .profile-input-group label {
+          display: block;
+          color: var(--primary);
+          font-weight: 600;
+          margin-bottom: 0.5rem;
+      }
+      .profile-input, .profile-select, .profile-textarea {
+          width: 100%;
+          padding: 1rem;
+          background: rgba(0,0,0,0.25);
+          border: 1px solid rgba(255,255,255,0.15);
+          border-radius: 12px;
+          color: var(--text-main);
+          font-size: 1.1rem;
+          outline: none;
+          box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+          transition: all 0.3s;
+      }
+      .profile-input:focus, .profile-select:focus, .profile-textarea:focus {
+          background: rgba(0, 0, 0, 0.4);
+          border-color: var(--primary);
+          box-shadow: 0 4px 15px rgba(251, 191, 36, 0.2), 0 0 0 2px rgba(251, 191, 36, 0.4);
+          transform: translateY(-2px);
+      }
+      .profile-textarea {
+          resize: vertical;
+          min-height: 120px;
+      }
+      .greeting-title {
+          color: var(--text-main);
+          font-size: 2.2rem;
+          margin-bottom: 1rem;
+      }
+  </style>
+</head>
+<body>
+  <div class="container profile-container">
+      <h1 class="greeting-title" id="welcomeMsg">Welcome! Let's Calibrate.</h1>
+      <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 2.5rem; font-size: 1.1rem;">Before the adaptive AI calibrates your dynamic assessment, please tell us a bit more about your current stage.</p>
+      
+      <form id="profileForm" onsubmit="saveProfileAndStart(event)">
+          <div class="profile-input-group">
+              <label>Age</label>
+              <input type="number" id="userAge" class="profile-input" min="10" max="99" required placeholder="e.g. 17">
+          </div>
+          
+          <div class="profile-input-group">
+              <label>Current Qualification Level</label>
+              <select id="userQual" class="profile-select" required>
+                  <option value="" disabled selected>Select your highest achievement</option>
+                  <option value="Passed 10th Standard">Passed 10th Standard</option>
+                  <option value="Passed 12th Standard">Passed 12th Standard</option>
+                  <option value="Undergraduate Student">Undergraduate Student / College</option>
+                  <option value="Graduate/Post-Graduate">Graduate / Post-Graduate</option>
+                  <option value="Working Professional">Working Professional</option>
+              </select>
+          </div>
+
+          <div class="profile-input-group">
+              <label>Tell me about yourself...</label>
+              <textarea id="userBio" class="profile-textarea" placeholder="What are your hobbies, strengths, or things you enjoy doing in your free time? Be honest, the AI reads this..." required></textarea>
+          </div>
+
+          <button type="submit" style="width: 100%; background: linear-gradient(135deg, var(--primary), var(--primary-hover)); color: #1e293b; font-size: 1.1rem; padding: 1.2rem;">Begin Smart Assessment</button>
+      </form>
+  </div>
+
+  <script>
+      window.onload = function() {
+          const user = localStorage.getItem("loggedInUser") || "Guest";
+          document.getElementById('welcomeMsg').textContent = `Welcome, ${user}!`;
+      }
+
+      function saveProfileAndStart(e) {
+          e.preventDefault();
+          const age = document.getElementById('userAge').value;
+          const qual = document.getElementById('userQual').value;
+          const bio = document.getElementById('userBio').value;
+
+          const contextData = `Age: ${age}, Qualification: ${qual}, About: ${bio}`;
+          sessionStorage.setItem("userProfileContext", contextData);
+          
+          // Move to assessment
+          window.location.href = "questions.html";
+      }
+  </script>
+</body>
+</html>

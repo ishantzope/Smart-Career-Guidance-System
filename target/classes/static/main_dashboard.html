@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Dashboard - NextGenGuide</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+  <style>
+      body {
+          display: block;
+          overflow-y: auto;
+          padding: 2rem;
+          background: #0f172a;
+          color: #f8fafc;
+      }
+      .dashboard-container {
+          max-width: 1200px;
+          margin: 0 auto;
+          position: relative;
+      }
+      .dashboard-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 2rem;
+          background: rgba(30, 41, 59, 0.7);
+          backdrop-filter: blur(16px);
+          -webkit-backdrop-filter: blur(16px);
+          border: 1px solid rgba(255, 255, 255, 0.08);
+          border-radius: 20px;
+          padding: 2rem 2.5rem;
+          box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.4);
+          gap: 1.5rem;
+      }
+      
+      .welcome-col h1 {
+          margin-bottom: 0; font-size: 2.2rem; 
+          background: linear-gradient(to right, #ffffff, #60a5fa); 
+          -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      }
+      .welcome-col p { margin-top: 0.2rem; color: #94a3b8; font-size: 1rem; margin-bottom: 0;}
+
+      /* 1. Career Readiness Score */
+      .readiness-col {
+          display: flex;
+          align-items: center;
+          gap: 1.2rem;
+          background: rgba(15, 23, 42, 0.5);
+          padding: 1rem 1.5rem;
+          border-radius: 12px;
+          border: 1px solid rgba(59, 130, 246, 0.2);
+          flex: 1;
+          max-width: 400px;
+      }
+      .progress-circle {
+          position: relative;
+          width: 60px; height: 60px;
+          border-radius: 50%;
+          background: conic-gradient(#10b981 72%, rgba(255,255,255,0.1) 72%);
+          display: flex; justify-content: center; align-items: center;
+          font-weight: 800; font-size: 1.1rem; color: white;
+          box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+      }
+      .progress-circle::before {
+          content: ""; position: absolute; inset: 6px; 
+          background: #1e293b; border-radius: 50%; z-index: -1;
+      }
+      .readiness-text strong { display: block; color: white; font-size: 1.05rem; }
+      .readiness-text p { margin: 0; color: #10b981; font-size: 0.85rem; padding-top: 0.2rem; line-height: 1.4; }
+
+      .actions-col { display: flex; align-items: center; gap: 1.5rem; }
+
+      /* 10. Notification Icon */
+      .notification-bell {
+          position: relative; font-size: 1.6rem; cursor: pointer; transition: 0.3s;
+      }
+      .notification-bell:hover { transform: rotate(10deg) scale(1.1); filter: drop-shadow(0 0 10px rgba(59,130,246,0.6)); }
+      .notification-badge {
+          position: absolute; top: -2px; right: -4px;
+          background: #ef4444; color: white; font-size: 0.65rem; font-weight: bold;
+          border-radius: 50%; width: 18px; height: 18px; 
+          display: flex; justify-content: center; align-items: center;
+          border: 2px solid #1e293b;
+      }
+
+      /* 2. Corporate Smart Engine Enhanced */
+      .smart-engine-banner {
+          background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); 
+          padding: 1.5rem 2rem; border-radius: 12px; margin-bottom: 2rem; 
+          display: flex; justify-content: space-between; align-items: center; 
+          box-shadow: 0 10px 30px rgba(0,0,0,0.3); border-left: 4px solid #3b82f6;
+          transition: 0.3s; position: relative; overflow: hidden;
+      }
+      .smart-engine-banner:hover {
+          background: rgba(59, 130, 246, 0.05); border-left-color: #60a5fa;
+      }
+      .ai-insight-text { margin-top: 0.8rem; font-size: 0.95rem; color: #cbd5e1; line-height: 1.5; background: rgba(59, 130, 246, 0.1); padding: 0.8rem; border-radius: 8px; border-left: 2px solid #3b82f6;}
+
+      /* 3, 4, 5. Grid Cards Enhancement */
+      .grid-dashboard {
+          display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.8rem; margin-bottom: 2rem;
+      }
+      .dash-card {
+          background: rgba(30, 41, 59, 0.6); border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 16px; padding: 2rem; text-align: left;
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+          position: relative; overflow: hidden; box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+          display: flex; flex-direction: column;
+      }
+      .dash-card:hover {
+          transform: translateY(-8px); border-color: #60a5fa;
+          box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(59, 130, 246, 0.1);
+      }
+      .card-micro-stats {
+          background: rgba(0,0,0,0.25); padding: 1rem; border-radius: 8px;
+          margin-bottom: 1.5rem; border: 1px solid rgba(255,255,255,0.05);
+          font-size: 0.85rem; color: #94a3b8; line-height: 1.6;
+      }
+      .card-micro-stats strong { color: white; display: inline-block; width: 100px; }
+      .card-micro-stats span.highlight { color: #34d399; font-weight: bold; }
+
+      .dash-btn {
+          background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; padding: 1rem 0;
+          border-radius: 8px; font-weight: 700; text-align: center; display: block; border: none; cursor: pointer; width: 100%; font-size: 1rem; transition: 0.3s;
+      }
+      .dash-btn:hover { box-shadow: 0 8px 25px -5px rgba(59, 130, 246, 0.6); transform: scale(1.02); }
+      .dash-btn.secondary { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #e2e8f0; }
+      .dash-btn.secondary:hover { background: rgba(255,255,255,0.1); border-color: #cbd5e1; box-shadow: none; }
+
+      /* 6 & 7. Action Panel and Skill Gap */
+      .bottom-grid {
+          display: grid; grid-template-columns: 2fr 1fr; gap: 1.8rem; margin-bottom: 4rem;
+      }
+      .panel-box {
+          background: rgba(30, 41, 59, 0.6); border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 16px; padding: 2rem; box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+          transition: 0.3s;
+      }
+      .panel-box:hover { border-color: rgba(255,255,255,0.2); background: rgba(30, 41, 59, 0.8); }
+      .panel-box h3 { margin-bottom: 1.5rem; font-size: 1.3rem; color: white; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.8rem; display: flex; justify-content: space-between; }
+      
+      .task-list { list-style: none; padding: 0; margin: 0; }
+      .task-item {
+          display: flex; align-items: center; gap: 1rem; padding: 1rem; background: rgba(0,0,0,0.2);
+          border-radius: 8px; margin-bottom: 0.8rem; border: 1px solid rgba(255,255,255,0.03); transition: 0.3s; cursor: pointer;
+      }
+      .task-item:hover { background: rgba(59, 130, 246, 0.1); border-color: rgba(59, 130, 246, 0.3); transform: translateX(5px); }
+      .task-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: #3b82f6; cursor: pointer; }
+      .task-item label { font-size: 0.95rem; color: #e2e8f0; cursor: pointer; flex: 1; }
+
+      .skill-item {
+          display: flex; justify-content: space-between; align-items: center; padding: 1.2rem;
+          background: rgba(0,0,0,0.2); border-radius: 8px; margin-bottom: 0.8rem; font-size: 0.95rem; font-weight: 600;
+      }
+      .tag { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
+      .tag.strong { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+      .tag.avg { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+      .tag.weak { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+      /* 8. Floating AI Chat */
+      .ai-fab {
+          position: fixed; bottom: 2rem; right: 2rem; width: 60px; height: 60px;
+          background: linear-gradient(135deg, #8b5cf6, #3b82f6); border-radius: 50%;
+          display: flex; justify-content: center; align-items: center; font-size: 1.8rem;
+          box-shadow: 0 10px 30px rgba(59, 130, 246, 0.5); cursor: pointer; z-index: 1000;
+          transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); margin: 0; padding: 0; padding-top: 4px;
+      }
+      .ai-fab:hover { transform: scale(1.15) rotate(-5deg); box-shadow: 0 15px 40px rgba(139, 92, 246, 0.7); }
+      .ai-fab::before {
+          content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid rgba(139, 92, 246, 0.5);
+          animation: pulse-ring 2s infinite cubic-bezier(0.4, 0, 0.6, 1); pointer-events: none;
+      }
+      @keyframes pulse-ring { 0% { transform: scale(0.8); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+
+      /* AI Chat Window UI */
+      .chat-window {
+          position: fixed; bottom: 100px; right: 2rem; width: 360px; height: 520px;
+          background: #0f172a; border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 16px;
+          box-shadow: 0 25px 50px rgba(0,0,0,0.6); display: flex; flex-direction: column;
+          z-index: 1000; overflow: hidden; opacity: 0; transform: translateY(20px) scale(0.9);
+          pointer-events: none; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+      .chat-window.active { opacity: 1; transform: translateY(0) scale(1); pointer-events: all; }
+      
+      .chat-header {
+          background: linear-gradient(135deg, #1e293b, #0f172a); padding: 1.2rem 1.5rem;
+          border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center;
+      }
+      .chat-header h3 { color: white; font-size: 1.1rem; margin: 0; display: flex; align-items: center; gap: 0.5rem; }
+      .chat-close { color: #94a3b8; cursor: pointer; font-size: 1.5rem; transition: 0.3s; }
+      .chat-close:hover { color: #f87171; }
+      
+      .chat-body { flex: 1; padding: 1.5rem; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; scroll-behavior: smooth; }
+      .chat-body::-webkit-scrollbar { width: 6px; }
+      .chat-body::-webkit-scrollbar-thumb { background: rgba(59, 130, 246, 0.3); border-radius: 10px; }
+      
+      .message { max-width: 85%; padding: 0.8rem 1rem; border-radius: 12px; font-size: 0.95rem; line-height: 1.4; word-wrap: break-word; }
+      .msg-ai { background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(255,255,255,0.05); color: #e2e8f0; align-self: flex-start; border-bottom-left-radius: 4px; }
+      .msg-user { background: #3b82f6; color: white; align-self: flex-end; border-bottom-right-radius: 4px; box-shadow: 0 4px 10px rgba(59,130,246,0.2); }
+      
+      .chat-input-area { padding: 1rem; background: rgba(15, 23, 42, 0.8); border-top: 1px solid rgba(255,255,255,0.05); display: flex; gap: 0.8rem; }
+      .chat-input-area input { flex: 1; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 0.8rem 1rem; border-radius: 20px; color: white; outline: none; transition: 0.3s; }
+      .chat-input-area input:focus { border-color: #3b82f6; background: rgba(255,255,255,0.1); }
+      .chat-send-btn { width: 40px; height: 40px; border-radius: 50%; background: #3b82f6; color: white; border: none; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: 0.3s; font-size: 1.2rem; }
+      .chat-send-btn:hover { background: #2563eb; transform: scale(1.05); box-shadow: 0 4px 10px rgba(59,130,246,0.4); }
+      .typing-indicator { font-size: 0.8rem; color: #94a3b8; font-style: italic; display: none; margin-left: 1rem; margin-bottom: 0.8rem; padding-left: 0.5rem; }
+
+      /* Modals */
+      .modal-bg { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); z-index: 1000; align-items: center; justify-content: center; }
+      .modal-content { background: #0f172a; border: 1px solid rgba(255,255,255,0.1); padding: 2.5rem; border-radius: 16px; width: 90%; max-width: 600px; color: #f8fafc; position: relative; box-shadow: 0 25px 50px rgba(0,0,0,0.5); }
+      .modal-close { position: absolute; top: 1rem; right: 1.5rem; color: #94a3b8; cursor: pointer; font-size: 1.8rem; transition: 0.3s; }
+      .modal-close:hover { color: white; transform: rotate(90deg); }
+      .lib-item { padding: 1.2rem; border-bottom: 1px solid rgba(255,255,255,0.05); transition: 0.2s;}
+      .lib-item:hover { background: rgba(255,255,255,0.02); }
+
+      @media (max-width: 900px) {
+          .dashboard-header { flex-direction: column; text-align: center; }
+          .readiness-col { width: 100%; flex-direction: column; text-align: center; }
+          .smart-engine-banner { flex-direction: column; text-align: center; gap: 1rem; }
+          .bottom-grid { grid-template-columns: 1fr; }
+      }
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+      <div class="dashboard-header">
+          <div class="welcome-col">
+              <h1 id="dashWelcome">Welcome, Student!</h1>
+              <p>Your highly personalized AI Career Platform</p>
+          </div>
+          
+          <div class="readiness-col">
+              <div class="progress-circle">72%</div>
+              <div class="readiness-text">
+                  <strong>Career Readiness Score</strong>
+                  <p>Top 15% of peers. Master SQL to reach 80%</p>
+              </div>
+          </div>
+
+          <div class="actions-col">
+              <div class="notification-bell">
+                  🔔 <span class="notification-badge">3</span>
+              </div>
+              <button onclick="logout()" style="padding: 0.8rem 1.5rem; background: rgba(226, 232, 240, 0.1); border: 1px solid rgba(255,255,255,0.2); color: white; border-radius: 8px; cursor: pointer; transition: 0.3s; font-weight: bold;" onmouseover="this.style.background='rgba(239,68,68,0.2)'; this.style.borderColor='#ef4444'; this.style.color='#fca5a5'" onmouseout="this.style.background='rgba(226, 232, 240, 0.1)'; this.style.borderColor='rgba(255,255,255,0.2)'; this.style.color='white'">Sign Out</button>
+          </div>
+      </div>
+
+      <div class="smart-engine-banner">
+          <div>
+              <h3 style="color: white; font-size: 1.3rem; margin-bottom: 0.2rem;">Corporate Smart Engine: Active</h3>
+              <p style="margin: 0; font-size: 0.95rem; color: #94a3b8;">Continuously analyzing behavioral metrics and syncing global datasets.</p>
+              <div class="ai-insight-text">
+                  <strong>✨ AI Live Recommendation:</strong> You should focus heavily on Python algorithms and Cloud deployment to perfectly align with your target role of Software Architect.
+              </div>
+          </div>
+          <div style="text-align: center; min-width: 150px;">
+              <strong style="color: #60a5fa; font-size: 2.2rem; font-weight: 900;">10k+</strong>
+              <div style="font-size: 0.8rem; color: #94a3b8; font-weight: 700; text-transform: uppercase;">Vectors Synced</div>
+          </div>
+      </div>
+
+      <div class="grid-dashboard">
+          <div class="dash-card">
+              <div style="font-size: 2.5rem; margin-bottom: 1rem;">🎯</div>
+              <div style="font-size: 1.5rem; font-weight: 800; color: white; margin-bottom: 1rem;">AI Assessment</div>
+              
+              <div class="card-micro-stats">
+                  <div><strong>Last Score:</strong> <span class="highlight">85% Match</span></div>
+                  <div><strong>Next Test:</strong> Technical Aptitude Sync</div>
+                  <div><strong>Progress:</strong> Attempt 3 of 5 Mastered</div>
+              </div>
+              
+              <div style="flex-grow: 1;"></div>
+              <a href="profile.html" class="dash-btn" style="text-decoration: none;">Execute Test Run</a>
+          </div>
+
+          <div class="dash-card">
+              <div style="font-size: 2.5rem; margin-bottom: 1rem;">📊</div>
+              <div style="font-size: 1.5rem; font-weight: 800; color: white; margin-bottom: 1rem;">My Insights</div>
+              
+              <div class="card-micro-stats">
+                  <div><strong>Top Goal:</strong> <span style="color: #60a5fa; font-weight: bold;">Software Architect</span></div>
+                  <div><strong>Latest Log:</strong> High analytical reasoning noted.</div>
+                  <div><strong>Activity:</strong> Synchronized 2 days ago.</div>
+              </div>
+              
+              <div style="flex-grow: 1;"></div>
+              <button class="dash-btn secondary" onclick="checkSavedProfile()">View Deep Insights</button>
+          </div>
+
+          <div class="dash-card">
+              <div style="font-size: 2.5rem; margin-bottom: 1rem;">📚</div>
+              <div style="font-size: 1.5rem; font-weight: 800; color: white; margin-bottom: 1rem;">Career Library</div>
+              
+              <div class="card-micro-stats">
+                  <div><strong>🔥 Trending:</strong> AI Engineer Module</div>
+                  <div><strong>💰 Avg Market:</strong> ₹15L - ₹35L ($120k)</div>
+                  <div><strong>📈 Market Hike:</strong> +18-22% Expected</div>
+              </div>
+              
+              <div style="flex-grow: 1;"></div>
+              <button class="dash-btn secondary" onclick="document.getElementById('libraryModal').style.display='flex'">Access Modules</button>
+          </div>
+      </div>
+
+      <div class="bottom-grid">
+          <div class="panel-box">
+              <h3>Today's Action Panel <span style="font-size: 0.8rem; background: rgba(59,130,246,0.2); color: #60a5fa; padding: 2px 8px; border-radius: 12px;">3 Tasks Pending</span></h3>
+              <ul class="task-list">
+                  <li class="task-item">
+                      <input type="checkbox" id="task1">
+                      <label for="task1">Complete Advanced Python Algorithms module</label>
+                  </li>
+                  <li class="task-item">
+                      <input type="checkbox" id="task2">
+                      <label for="task2">Review your newly generated timeline map</label>
+                  </li>
+                  <li class="task-item">
+                      <input type="checkbox" id="task3">
+                      <label for="task3">Solve 2 Logic interaction problems</label>
+                  </li>
+              </ul>
+          </div>
+          
+          <div class="panel-box">
+              <h3 style="margin-bottom: 1.8rem; padding-bottom: 0.5rem;">Skill Gap Snapshot</h3>
+              <div class="skill-item">Data Logic <span class="tag strong">Strong</span></div>
+              <div class="skill-item">System Architecture <span class="tag avg">Average</span></div>
+              <div class="skill-item">Public Speaking <span class="tag weak">Weak</span></div>
+          </div>
+      </div>
+  </div>
+
+  <div class="ai-fab" onclick="toggleChat()">
+      <span style="font-size: 1.6rem; transform: translateY(-2px); display: block;">🤖</span>
+  </div>
+
+  <div class="chat-window" id="aiChatWindow">
+      <div class="chat-header">
+          <h3>🤖 Career AI</h3>
+          <span class="chat-close" onclick="toggleChat()">&times;</span>
+      </div>
+      <div class="chat-body" id="chatBody">
+          <div class="message msg-ai">Hello! I'm your NextGenGuide Career AI. How can I assist you with your professional journey today? 🚀</div>
+      </div>
+      <div class="typing-indicator" id="chatTyping">AI is thinking...</div>
+      <form class="chat-input-area" onsubmit="handleChatSubmit(event)">
+          <input type="text" id="chatInput" placeholder="Ask about jobs, skills, resumes..." autocomplete="off" required>
+          <button type="submit" class="chat-send-btn">➤</button>
+      </form>
+  </div>
+
+  <div class="modal-bg" id="libraryModal">
+      <div class="modal-content">
+          <span class="modal-close" onclick="document.getElementById('libraryModal').style.display='none'">&times;</span>
+          <h2 style="color: white; margin-bottom: 1.5rem;">Global Career Intelligence Library</h2>
+          
+          <div class="lib-item">
+              <strong style="color: #60a5fa; font-size: 1.1rem; display: block; margin-bottom: 0.3rem;">Software Engineer 🌟</strong>
+              <span style="color: #94a3b8; font-size: 0.9rem;">India: ₹12L - ₹30L | Global: $120,000 | Market Hike: +12-15% | Skills: Java, Python, React, Cloud</span>
+          </div>
+          <div class="lib-item">
+              <strong style="color: #60a5fa; font-size: 1.1rem; display: block; margin-bottom: 0.3rem;">Investment Banker 📈</strong>
+              <span style="color: #94a3b8; font-size: 0.9rem;">India: ₹15L - ₹40L+ | Global: $160,000 | Market Hike: +15-20% | Skills: Finance Modeling, Excel, Valuations</span>
+          </div>
+          <div class="lib-item" style="border: none;">
+              <strong style="color: #60a5fa; font-size: 1.1rem; display: block; margin-bottom: 0.3rem;">Medical Practitioner ⚕️</strong>
+              <span style="color: #94a3b8; font-size: 0.9rem;">India: ₹12L - ₹35L+ | Global: $180,000 | Stable Growth (+8%) | Skills: Anatomy, Ethics, Critical Care</span>
+          </div>
+      </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+      const savedUser = localStorage.getItem("loggedInUser");
+      if(savedUser) {
+          document.getElementById('dashWelcome').textContent = "Welcome, " + savedUser + "!";
+      }
+
+      function checkSavedProfile() {
+          const u = localStorage.getItem("loggedInUser");
+          const savedData = localStorage.getItem("careerProfile_" + u);
+          if(savedData) {
+              window.location.href = "result.html";
+          } else {
+              alert("AI Profile not generated yet! Please start a Calibration Session first.");
+          }
+      }
+      
+      function logout() {
+          localStorage.removeItem("loggedInUser");
+          window.location.href = "login.html";
+      }
+
+      /* AI Chat Logic */
+      function toggleChat() {
+          const chat = document.getElementById('aiChatWindow');
+          chat.classList.toggle('active');
+          if(chat.classList.contains('active')) {
+              document.getElementById('chatInput').focus();
+          }
+      }
+
+      function handleChatSubmit(e) {
+          e.preventDefault();
+          const inputField = document.getElementById('chatInput');
+          const msg = inputField.value.trim();
+          if(!msg) return;
+
+          appendMessage(msg, 'user');
+          inputField.value = '';
+
+          // Show typing
+          document.getElementById('chatTyping').style.display = 'block';
+          const body = document.getElementById('chatBody');
+          body.scrollTop = body.scrollHeight;
+
+          // Process mock AI response based on keywords
+          setTimeout(() => {
+              document.getElementById('chatTyping').style.display = 'none';
+              let response = generateAIResponse(msg.toLowerCase());
+              appendMessage(response, 'ai');
+          }, 800 + Math.random() * 1000); // simulated network delay
+      }
+
+      function appendMessage(text, sender) {
+          const body = document.getElementById('chatBody');
+          const div = document.createElement('div');
+          div.className = 'message ' + (sender === 'user' ? 'msg-user' : 'msg-ai');
+          div.textContent = text;
+          body.appendChild(div);
+          body.scrollTop = body.scrollHeight;
+      }
+
+      function generateAIResponse(msg) {
+          if(msg.includes('resume') || msg.includes('cv')) return "Tailoring your resume to specific ATS keywords is crucial. Want me to scan your resume for keywords matching a Software Engineer role?";
+          if(msg.includes('interview')) return "For interviews, I recommend the STAR method (Situation, Task, Action, Result). Are you preparing for a behavioral or technical interview?";
+          if(msg.includes('skill') || msg.includes('learn')) return "Based on your goal, you should prioritize learning Python algorithms and Cloud deployment. Let me pull up some learning resources for you.";
+          if(msg.includes('salary') || msg.includes('pay') || msg.includes('money')) return "Real-time market data shows top IT salaries currently average between ₹15L - ₹35L in India depending on experience (or $110k - $160k globally). Expected market hike in software trends is robust at roughly +15-22% right now!";
+          if(msg.includes('hi') || msg.includes('hello')) return "Hi there! Feel free to ask me anything about resumes, industry salaries in rupees, skills, or interview preparation!";
+          return "That's a great point! As this is an internal dashboard environment, I'm currently set to track specific career milestones. Let's focus on completing your Top Action Tasks for today!";
+      }
+  </script>
+</body>
+</html>

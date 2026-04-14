@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Smart AI Career Assessment</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="container questions-box">
+    <div class="progress-container">
+      <div id="progressBar" class="progress-bar"></div>
+    </div>
+
+    <h1>Smart AI Assessment</h1>
+    <div id="timerDisplay"
+      style="display:none; font-weight: 800; font-size: 1.5rem; margin-bottom: 1rem; color: #ef4444; text-shadow: 0 0 10px rgba(239, 68, 68, 0.4);">
+      Time Left: 30s</div>
+    <p id="questionTracker">Initializing AI Parameters...</p>
+
+    <form id="assessmentForm" onsubmit="submitDynamicAnswers(event)">
+      <div id="questionsContainer">
+        <!-- Questions will be injected here as individual cards -->
+      </div>
+
+      <!-- Final Personal Career Choice Section -->
+      <div id="personalGoalSection" style="display:none; animation: fadeIn 0.5s forwards;">
+        <h2 style="color: #6366f1; margin-bottom: 1.5rem;">One Final Question...</h2>
+        <div class="diagnosis-card" style="padding: 2rem; margin-top: 0;">
+          <p style="color: #e2e8f0; font-size: 1.1rem; margin-bottom: 1rem;">What is your personal dream career or
+            specific
+            field of interest?</p>
+          <input type="text" id="personalCareerGoal"
+            placeholder="e.g. Space Architect, Neuro-Artist, Hedge Fund Manager..."
+            style="background: rgba(0,0,0,0.4); border: 1px solid var(--primary); padding: 1rem; font-size: 1.1rem;">
+          <p style="font-size: 0.85rem; margin-top: 1rem; color: var(--text-muted);">This helps our AI align your
+            behavioral
+            results with your specific ambitions.</p>
+        </div>
+      </div>
+
+
+      <div style="display:flex; justify-content:space-between; margin-top: 2rem;">
+        <button type="button" id="prevBtn" onclick="navigateQuestion(-1)"
+          style="display:none; background: rgba(255,255,255,0.1); color: #fff;">Previous</button>
+        <button type="button" id="nextBtn" onclick="navigateQuestion(1)" style="display:none;">Next Question</button>
+        <button type="submit" id="submitBtn" style="display:none; background: #10b981;">Complete Assessment</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Checkpoint popup was safely removed seamlessly. -->
+  <script src="script.js"></script>
+  <script>
+    window.onload = fetchQuestions;
+  </script>
+</body>
+
+</html>
